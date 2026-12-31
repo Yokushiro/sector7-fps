@@ -8,11 +8,13 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win --x64 --publish never",
-    "test": "node --test"
+    "test": "node --test",
+    "test:playthrough": "node scripts/playthrough.cjs"
   },
   "devDependencies": {
     "electron": "^45.8.3",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
   },
   "build": {
     "appId": "com.lev.sector7",

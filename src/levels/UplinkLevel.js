@@ -50,9 +50,11 @@
         exitZone:{x0:-1.2,x1:1.2,z0:29.1,z1:30.0},
         exitYaw:Math.PI,
         elevatorEntryOffset:5.5,
+        elevatorEntryGate: { width: 4, height: 12 },
         playerSpawn:{x:0,y:1.7,z:-25,yaw:Math.PI},
         enemySpawnPoints:[[-20,-18],[20,-18],[-20,12],[20,12],[-12,0],[12,0],[-8,20],[8,20],[0,3]],
         requiredInteractionId:'uplink-disable',
+        exitMessage:'ПЕРЕДАТЧИК ОТКЛЮЧЁН · ДОБЕРИСЬ ДО ВЫХОДА',
         openExit(){
           if(exitOpen)return;exitOpen=true;
           doors.forEach(door=>context.removeCollisionBox(door.userData.collisionBox));

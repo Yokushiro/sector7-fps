@@ -41,6 +41,20 @@ test('real Three.js loads every sector and aligns boarding cabins with the appro
         const local=group.worldToLocal(new THREE.Vector3(x,center.y,z));
         assert.ok(Math.abs(local.x)<=1.34 && local.z>=-1.72-1e-8 && local.z<=1.78,definition.id+' boarding zone outside cabin');
       }
+      if(level.elevatorEntryOffset){
+        const gate=level.arrivalGate;
+        assert.ok(gate?.userData.collisionBox,definition.id+' incoming shaft must be sealed');
+        assert.equal(gate.visible,true);
+        assert.ok(boxes.includes(gate.userData.collisionBox));
+        manager.setArrivalGateOpen(true);
+        assert.equal(gate.visible,false);
+        assert.ok(!boxes.includes(gate.userData.collisionBox));
+        assert.ok(!level.boxes.includes(gate.userData.collisionBox));
+        manager.setArrivalGateOpen(false);
+        manager.setArrivalGateOpen(false);
+        assert.equal(gate.visible,true);
+        assert.equal(boxes.filter(b=>b===gate.userData.collisionBox).length,1);
+      }
       level.openExit?.();
       level.update?.(.05,1);
       assert.equal(scene.children.filter(child=>child===group).length,1);

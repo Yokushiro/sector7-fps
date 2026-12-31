@@ -171,6 +171,7 @@
         evacuationSeconds: 120,
         evacuationMessage: 'МАЯК АКТИВЕН · ДОБЕРИСЬ ДО СЕРВИСНОГО ПОДЪЁМНИКА',
         elevatorEntryOffset: 14.25,
+        elevatorEntryGate: { width: 4.6, height: 5.8 },
         playerSpawn: { x: 0, y: 1.7, z: -34, yaw: Math.PI },
         enemySpawnPoints: [[-17, -8], [17, -8], [-18, 8], [18, 8], [-7, 19], [8, 20], [0, -2], [13, 28], [-14, 28]],
         openExit() {

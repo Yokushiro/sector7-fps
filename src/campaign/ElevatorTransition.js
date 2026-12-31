@@ -2,14 +2,15 @@
   'use strict';
 
   class S7ElevatorTransition {
-    constructor({ THREE, scene, camera, onTravel, onComplete, onSound }) {
+    constructor({ THREE, scene, camera, onTravel, onArrive, onComplete, onSound }) {
       if (!THREE || !scene || !camera) throw new TypeError('ElevatorTransition requires THREE, scene and camera');
       this.THREE=THREE; this.scene=scene; this.camera=camera;
       this.onTravel=typeof onTravel==='function'?onTravel:()=>{};
+      this.onArrive=typeof onArrive==='function'?onArrive:()=>{};
       this.onComplete=typeof onComplete==='function'?onComplete:()=>{};
       this.onSound=typeof onSound==='function'?onSound:()=>{};
       this.group=null; this.displayCanvas=null; this.displayTexture=null; this.preview=null;
-      this.doors=[]; this.ceilingLight=null; this.player=null;
+      this.doors=[]; this.rearDoors=[]; this.ceilingLight=null; this.player=null;
       this.phase='idle'; this.phaseTime=0; this.travelTime=0;
       this.destinationReady=false; this.radioComplete=false; this.destinationLabel='02';
       this.destinationY=0; this.travelStartY=0; this.doorOpen=0; this.disposed=false; this.lastDisplayKey=null;
@@ -39,10 +40,10 @@
       const preview=this.preview;
       if(!preview)return false;
       this.group=preview.group;this.displayCanvas=preview.displayCanvas;
-      this.displayTexture=preview.displayTexture;this.doors=preview.doors;
+      this.displayTexture=preview.displayTexture;this.doors=preview.doors;this.rearDoors=preview.rearDoors;
       this.ceilingLight=preview.ceilingLight;this.panel=preview.panel;
       preview.group=null;preview.displayCanvas=null;preview.displayTexture=null;
-      preview.doors=[];preview.ceilingLight=null;preview.panel=null;preview.disposed=true;
+      preview.doors=[];preview.rearDoors=[];preview.ceilingLight=null;preview.panel=null;preview.disposed=true;
       this.preview=null;
       return true;
     }
@@ -98,7 +99,14 @@
         addBox(1.9,2.86,.12,.95,1.62,-2.22,doorMaterial)
       ];
       this.doors[0].userData.closedX=-.95;this.doors[1].userData.closedX=.95;
-      this.doors[0].userData.openX=-1.86;this.doors[1].userData.openX=1.86;
+      this.rearDoors=[
+        addBox(1.9,2.86,.12,-.95,1.62,2.22,doorMaterial),
+        addBox(1.9,2.86,.12,.95,1.62,2.22,doorMaterial)
+      ];
+      for(const pair of [this.doors,this.rearDoors]){
+        pair[0].userData.closedX=-.95;pair[1].userData.closedX=.95;
+        pair[0].userData.openX=-2.7;pair[1].userData.openX=2.7;
+      }
       for(const x of[-1.55,1.55]){
         const strip=new T.Mesh(new T.BoxGeometry(.035,2.45,.025),new T.MeshBasicMaterial({color:0x72e4ff}));
         strip.position.set(x,1.65,-2.13);group.add(strip);
@@ -167,6 +175,13 @@
         door.position.x=door.userData.closedX+
           (door.userData.openX-door.userData.closedX)*this.doorOpen;
       }
+      // The rear doors are the boarding entrance. Once the ride starts,
+      // only the forward (arrival) doors may reopen.
+      const rearOpen=this.phase==='idle'||this.phase==='closing'?this.doorOpen:0;
+      for(const door of this.rearDoors){
+        door.position.x=door.userData.closedX+
+          (door.userData.openX-door.userData.closedX)*rearOpen;
+      }
     }
 
     playerLocalPosition(position){
@@ -215,6 +230,7 @@
         this.vibrationOffset=0;this.vibrationLateralOffset=0;
         this.onSound('motor-stop');
         this.drawDisplay(this.destinationLabel,'ОЖИДАНИЕ ВЫХОДА');
+        this.onArrive();
       }else if(phase==='opening'){
         this.drawDisplay(this.destinationLabel,'ПРИБЫТИЕ');this.onSound('arrival');
       }else if(phase==='exit-closing'){
@@ -305,7 +321,7 @@
       }
       this.group=null;this.ceilingLight=null;
       this.displayTexture?.dispose?.();this.displayTexture=null;this.displayCanvas=null;
-      this.panel=null;this.doors=[];this.player=null;
+      this.panel=null;this.doors=[];this.rearDoors=[];this.player=null;
     }
   }
 

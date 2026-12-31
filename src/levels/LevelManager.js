@@ -88,7 +88,20 @@
       };
       try {
         const metadata = definition.build(buildContext) || {};
-        return { ...metadata, id, root: rootGroup, solids, boxes };
+        // A sector can be loaded directly from the menu, or after a lift ride.
+        // Leave a real bulkhead in the incoming shaft after the cabin disappears.
+        let arrivalGate=null;
+        if(metadata.elevatorEntryOffset>0 && metadata.playerSpawn && metadata.elevatorEntryGate){
+          const {x,y,z,yaw=0}=metadata.playerSpawn;
+          const {width,height}=metadata.elevatorEntryGate;
+          const offset=metadata.elevatorEntryOffset;
+          const gateX=x+Math.sin(yaw)*offset,gateZ=z+Math.cos(yaw)*offset;
+          const alongZ=Math.abs(Math.cos(yaw))>=Math.abs(Math.sin(yaw));
+          const gateMaterial=buildContext.mat('metal',2,2,.8,0x657783);
+          arrivalGate=buildContext.box(gateX,y-1.7+height/2,gateZ,
+            alongZ?width:.28,height,alongZ?.28:width,gateMaterial,true);
+        }
+        return { ...metadata, arrivalGate, id, root: rootGroup, solids, boxes };
       } catch (error) {
         this.disposeGroup(rootGroup);
         throw error;
@@ -101,6 +114,21 @@
       this.boxes.push(...level.boxes);
       this.current = level;
       return level;
+    }
+
+    setArrivalGateOpen(open) {
+      const level=this.current,gate=level?.arrivalGate;
+      if(!gate)return false;
+      const collision=gate.userData?.collisionBox;
+      gate.visible=!open;
+      if(collision){
+        for(const collection of [level.boxes,this.boxes]){
+          const index=collection.indexOf(collision);
+          if(open&&index!==-1)collection.splice(index,1);
+          else if(!open&&index===-1)collection.push(collision);
+        }
+      }
+      return true;
     }
 
     prepare(id, context) {

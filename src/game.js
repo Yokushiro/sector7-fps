@@ -163,6 +163,9 @@ const elevatorTransition=new S7ElevatorTransition({
     return;
    }
    // loadMission may unlock audio after the lift motor-start event on the first run.
+   // The destination is prepared but must not be visible inside the moving cabin.
+   activeLevel.root.visible=false;
+   levelManager.setArrivalGateOpen(true);
    startElevatorMotor();
    elevatorTransition.setDestination(P.pos,P.yaw,String(currentMission.order).padStart(2,'0'),playerYawOffset,activeLevel.elevatorEntryOffset||0);
    dialogueSystem.startRadio(elevatorDialogueQueue,()=>{elevatorDialogueQueue=[];elevatorTransition.setRadioComplete()});
@@ -175,7 +178,10 @@ const elevatorTransition=new S7ElevatorTransition({
    $('ov').onclick=()=>location.reload();
   }
  },
+ onArrive:()=>{activeLevel.root.visible=true;},
  onComplete:()=>{
+  levelManager.setArrivalGateOpen(false);
+  activeLevel.root.visible=true;
   state='play';
   cam.position.copy(P.pos);
   cam.rotation.set(P.pitch+weapon.pitchKick,P.yaw,0);
@@ -683,6 +689,19 @@ function end(w){
 
 /* ---------- управление ---------- */
 const dom=renderer.domElement;
+let intentionalPointerUnlock=false;
+function requestGamePointerLock(){
+ // Modern Chromium may return a rejecting Promise instead of throwing.
+ fallback=true;
+ try{const pending=dom.requestPointerLock?.();pending?.catch?.(()=>{fallback=true;});}
+ catch(error){fallback=true;}
+}
+function releasePointerForDialogue(){
+ if(document.pointerLockElement===dom){
+  intentionalPointerUnlock=true;
+  document.exitPointerLock?.();
+ }
+}
 function loadMission(nextMission,transition={}){
  try{
   dialogueSystem.cancel();
@@ -738,7 +757,7 @@ function loadMission(nextMission,transition={}){
    state='play';
    prepareExitElevator();
    dialogueSystem.startRadio(currentMission.introDialogue);
-   try{dom.requestPointerLock()}catch(e){fallback=true}
+   requestGamePointerLock()
   }
   return true;
  }catch(error){
@@ -765,13 +784,18 @@ function transitionToMission(nextMission){
   destinationLabel:String(nextMission.order).padStart(2,'0')
  });
 }
-function useNearbyInteraction(){if(elevatorTransition.isActive())return;const nearby=interactionSystem.findNearby(P.pos);if(!nearby)return;if(nearby.id===activeLevel.requiredInteractionId&&!combatCleared){$('kl').textContent='СНАЧАЛА УНИЧТОЖЬ ВСЮ ОХРАНУ СЕКТОРА';return}const item=interactionSystem.activate(nearby.id);if(!item)return;activeLevel.onInteractionActivated?.(item.id);state='dialogue';mouse=false;$('interactHint').hidden=true;document.exitPointerLock&&document.exitPointerLock();dialogueSystem.start(item.dialogue,()=>{if(item.id===activeLevel.requiredInteractionId){missionCleared=true;activeLevel.openExit?.();const evacuationSeconds=Number(activeLevel.evacuationSeconds)||0;if(evacuationSeconds>0){evacuationRemaining=evacuationSeconds;$('evacTimer').hidden=false;const seconds=Math.ceil(evacuationRemaining);$('evacTimer').textContent=`ЭВАКУАЦИЯ · ${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;$('kl').textContent=activeLevel.evacuationMessage||'ЯДРО ОТКЛЮЧЕНО · ИЩИ ЭВАКУАЦИОННЫЙ КОРИДОР'}else{$('kl').textContent='ВНЕШНИЙ КОНТУР ОТКЛЮЧЁН · ШЛЮЗ В РЕАКТОР ОТКРЫТ'}}state='play';try{dom.requestPointerLock()}catch(e){fallback=true}})}
+function useNearbyInteraction(){if(elevatorTransition.isActive())return;const nearby=interactionSystem.findNearby(P.pos);if(!nearby)return;if(nearby.id===activeLevel.requiredInteractionId&&!combatCleared){$('kl').textContent='СНАЧАЛА УНИЧТОЖЬ ВСЮ ОХРАНУ СЕКТОРА';return}const item=interactionSystem.activate(nearby.id);if(!item)return;activeLevel.onInteractionActivated?.(item.id);state='dialogue';mouse=false;$('interactHint').hidden=true;releasePointerForDialogue();dialogueSystem.start(item.dialogue,()=>{if(item.id===activeLevel.requiredInteractionId){missionCleared=true;activeLevel.openExit?.();const evacuationSeconds=Number(activeLevel.evacuationSeconds)||0;if(evacuationSeconds>0){evacuationRemaining=evacuationSeconds;$('evacTimer').hidden=false;const seconds=Math.ceil(evacuationRemaining);$('evacTimer').textContent=`ЭВАКУАЦИЯ · ${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;$('kl').textContent=activeLevel.evacuationMessage||'ЯДРО ОТКЛЮЧЕНО · ИЩИ ЭВАКУАЦИОННЫЙ КОРИДОР'}else{$('kl').textContent=activeLevel.exitMessage||'ВНЕШНИЙ КОНТУР ОТКЛЮЧЁН · ШЛЮЗ В РЕАКТОР ОТКРЫТ'}}state='play';requestGamePointerLock()})}
 
 function showPauseMenu(){
  state='menu';pauseMenu=true;mouse=false;for(const key of Object.keys(keys))delete keys[key];$('s7-resume').hidden=false;$('msg').textContent='Пауза';
  $('s7-load-panel').hidden=true;$('ov').style.display='flex';
 }
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===dom;if(locked){fallback=false;pauseMenu=false;$('s7-resume').hidden=true}if(!locked&&state==='play'&&!fallback)showPauseMenu();});
+document.addEventListener('pointerlockchange',()=>{
+ locked=document.pointerLockElement===dom;
+ if(locked){intentionalPointerUnlock=false;fallback=false;pauseMenu=false;$('s7-resume').hidden=true;return;}
+ if(intentionalPointerUnlock){intentionalPointerUnlock=false;fallback=true;return;}
+ if(state==='play'&&!fallback)showPauseMenu();
+});
 document.addEventListener('pointerlockerror',()=>{fallback=true});
 addEventListener('mousemove',e=>{if(state!=='play'||!(locked||fallback))return;P.yaw-=e.movementX*.0022;P.pitch=cl(P.pitch-e.movementY*.0022,-1.45,1.45)});
 addEventListener('mousedown',e=>{if(e.button===0&&state==='play'&&e.target===dom)mouse=true});addEventListener('mouseup',()=>mouse=false);
@@ -833,7 +857,7 @@ $('s7-exit').addEventListener('click',()=>{
 });
 $('s7-resume').addEventListener('click',()=>{
   pauseMenu=false;state='play';$('ov').style.display='none';$('s7-resume').hidden=true;
-  try{dom.requestPointerLock()}catch(e){fallback=true}
+  requestGamePointerLock()
 });
 
 /* ---------- цикл ---------- */
@@ -868,7 +892,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
    droneAI.update(enemies,P,dt,collide,scene,proj,snd,R,boxes);
    projectileSystem.update(proj,dt,P.pos,boxes,LEVEL_BOUNDS,dmg);
    const exit=activeLevel.exitZone;
-   if(state==='play'&&missionCleared&&exit&&P.pos.x>=exit.x0&&P.pos.x<=exit.x1&&P.pos.z>=exit.z0&&P.pos.z<=exit.z1)end(true);
+   if(state==='play'&&missionCleared&&P.grounded&&exit&&P.pos.x>=exit.x0&&P.pos.x<=exit.x1&&P.pos.z>=exit.z0&&P.pos.z<=exit.z1)end(true);
   }
  }
  for(let i=explosions.length-1;i>=0;i--){

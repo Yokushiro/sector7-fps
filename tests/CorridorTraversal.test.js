@@ -23,7 +23,7 @@ test('combat completion opens the route instead of ending the mission immediatel
   const source = read('src/game.js');
   assert.match(source, /missionCleared=true/);
   assert.match(source, /ИЩИ ВЫХОД В КОРИДОРЕ/);
-  assert.match(source, /missionCleared&&exit&&P\.pos\.x>=exit\.x0/);
+  assert.match(source, /missionCleared&&P\.grounded&&exit&&P\.pos\.x>=exit\.x0/);
   assert.match(source, /if\(!combatCleared&&spawned<GOAL/);
 });
 

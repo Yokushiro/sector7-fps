@@ -50,9 +50,11 @@
         exitZone:{x0:-1.2,x1:1.2,z0:28.2,z1:29.1},
         exitYaw:Math.PI,
         elevatorEntryOffset:4.5,
+        elevatorEntryGate: { width: 4, height: 9 },
         playerSpawn:{x:0,y:1.7,z:-24,yaw:Math.PI},
         enemySpawnPoints:[[-19,-15],[19,-15],[-19,7],[19,7],[-8,18],[8,18],[0,-4],[-14,0],[14,0]],
         requiredInteractionId:'archive-core-terminal',
+        exitMessage:'КЛЮЧ ИЗВЛЕЧЁН · ИЩИ ЛИФТ К ПЕРЕДАЮЩЕМУ УЗЛУ',
         openExit(){
           if(exitOpen)return; exitOpen=true;
           doorCollision.forEach(item=>context.removeCollisionBox(item));

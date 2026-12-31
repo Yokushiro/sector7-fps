@@ -170,3 +170,32 @@ test('a preview created after an earlier disposal can be disposed on manual miss
   assert.equal(first.parent,null);
  }finally{if(previous===undefined)delete global.document;else global.document=previous;}
 });
+
+test('both entrances close before travel and only the front opens after arrival',()=>{
+  const previous=global.document;global.document=fakeDocument();
+  try{
+    const scene=new Group(),player={pos:new Vector3(0,1.7,0),yaw:0};
+    let arrived=0,controller;
+    controller=new ElevatorTransition({THREE:fakeThree(),scene,camera:{},
+      onTravel(){controller.setDestination({x:0,y:1.7,z:10},0,'02',0,0)},
+      onArrive(){arrived++}
+    });
+    controller.showExitCabin(player.pos,0);
+    assert.ok(controller.preview.rearDoors[0].position.x<-2.6);
+    controller.begin({position:player.pos,player});
+    for(let i=0;i<10;i++)controller.update(.1);
+    assert.equal(controller.rearDoors[0].position.x,-.95);
+    assert.equal(controller.doors[0].position.x,-.95);
+    assert.equal(arrived,0);
+    controller.setRadioComplete();
+    for(let i=0;i<50;i++)controller.update(.1);
+    assert.equal(controller.phase,'waiting');
+    assert.equal(arrived,1);
+    player.pos.copy(controller.group.localToWorld(new Vector3(0,1.7,-1.05)));
+    for(let i=0;i<12;i++)controller.update(.1);
+    assert.equal(controller.phase,'open');
+    assert.ok(controller.doors[0].position.x<-2.6);
+    assert.equal(controller.rearDoors[0].position.x,-.95,'rear doors must stay closed at arrival');
+    controller.dispose();
+  }finally{if(previous===undefined)delete global.document;else global.document=previous;}
+});

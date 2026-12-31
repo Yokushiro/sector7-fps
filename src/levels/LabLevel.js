@@ -298,6 +298,7 @@
         exitZone: { x0: -1.2, x1: 1.2, z0: 26.55, z1: 27.45 },
         exitYaw: Math.PI,
         elevatorEntryOffset: 2.25,
+        elevatorEntryGate: { width: 4.6, height: 6.2 },
         playerSpawn: { x: 0, y: 1.7, z: -26, yaw: Math.PI },
         enemySpawnPoints: [[-11, -11], [11, -11], [-11, 11], [11, 11], [0, -12.5], [-12.5, 0], [12.5, 0]],
         openExit() { exitOpen = true; elevatorDoors.forEach(door => context.removeCollisionBox(door.userData.collisionBox)); },

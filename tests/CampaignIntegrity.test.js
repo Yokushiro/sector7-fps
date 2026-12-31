@@ -146,3 +146,16 @@ test('new sectors keep decorative lighting emissive and point-light counts bound
   assert.ok(uplink.includes('lightning.intensity=Math.random()<.012'),
     'uplink should retain its intermittent lightning flash');
 });
+
+test('moving cabin hides the destination sector until arrival and restores it on exit',()=>{
+  const source=read('src/game.js');
+  const travel=source.slice(source.indexOf('onTravel:()=>{'),source.indexOf('onComplete:()=>{'));
+  assert.match(travel,/activeLevel\.root\.visible=false/);
+  assert.match(travel,/onArrive:\(\)=>\{activeLevel\.root\.visible=true;\}/);
+});
+test('health fill has its own background, not the outer meter rule',()=>{
+  const html=read('index.html');
+  assert.match(html,/#hp > div\{/);
+  assert.match(html,/#hpf\{[^}]*background:linear-gradient/);
+  assert.doesNotMatch(html,/#hp div\{/);
+});

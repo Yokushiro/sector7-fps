@@ -304,6 +304,7 @@
         requiredInteractionId: 'reactor-shutdown',
         evacuationSeconds: 90,
         elevatorEntryOffset: 4.25,
+        elevatorEntryGate: { width: 4.6, height: 7.1 },
         playerSpawn: { x: 0, y: 1.7, z: 28, yaw: 0 },
         enemySpawnPoints: [[-14, -14], [14, -14], [-14, 12], [14, 12], [0, -15], [-16, 0], [16, 0], [16, 16]],
         openExit() { exitOpen = true; reactorShutdown = true; elevatorDoors.forEach(door => context.removeCollisionBox(door.userData.collisionBox)); },
