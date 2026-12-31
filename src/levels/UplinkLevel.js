@@ -5,14 +5,13 @@
     build(context){
       const {THREE:T,scene,mat,box,solids}=context;
       const S=30,H=12;
-      const floor=new T.Mesh(new T.PlaneGeometry(S*2,S*2),mat('floor',8,8,.32,0x343b43));
+      const floor=new T.Mesh(new T.PlaneGeometry(S*2+6,S*2+6),mat('floor',8,8,.32,0x343b43));
       floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);solids.push(floor);
       const concrete=mat('concrete',5,3,0,0x41484e),steel=mat('metal',2,2,.92,0x64717b),black=mat('metal',2,2,.96,0x151e27);
-      box(0,H,0,S*2+2,.7,S*2+2,black,false);
       // Exposed storm platform with segmented blast walls, gantries and a massive transmission mast.
       for(const x of [-S-.5,S+.5])box(x,H/2,0,1,H,S*2,concrete);
-      box(-9.5,H/2,-S-.5,11,H,1,concrete);box(9.5,H/2,-S-.5,11,H,1,concrete);
-      box(-9.5,H/2,S+.5,11,H,1,concrete);box(9.5,H/2,S+.5,11,H,1,concrete);
+      box(-16,H/2,-S-.5,28,H,1,concrete);box(16,H/2,-S-.5,28,H,1,concrete);
+      box(-16,H/2,S+.5,28,H,1,concrete);box(16,H/2,S+.5,28,H,1,concrete);
       const mast=new T.Group();mast.position.set(0,0,2);scene.add(mast);
       const mastBase=new T.Mesh(new T.CylinderGeometry(4.5,6,1.4,8),steel);mastBase.position.y=.7;mast.add(mastBase);
       const shaft=new T.Mesh(new T.CylinderGeometry(.85,1.8,15,8),new T.MeshStandardMaterial({color:0x596d7a,metalness:.9,roughness:.3}));shaft.position.y=8.2;mast.add(shaft);
@@ -49,8 +48,8 @@
         name:'Передающий узел',
         bounds:{halfSize:33,height:H},
         exitZone:{x0:-1.2,x1:1.2,z0:29.1,z1:30.0},
-        exitYaw:0,
-        elevatorEntryOffset:2.25,
+        exitYaw:Math.PI,
+        elevatorEntryOffset:5.5,
         playerSpawn:{x:0,y:1.7,z:-25,yaw:Math.PI},
         enemySpawnPoints:[[-20,-18],[20,-18],[-20,12],[20,12],[-12,0],[12,0],[-8,20],[8,20],[0,3]],
         requiredInteractionId:'uplink-disable',

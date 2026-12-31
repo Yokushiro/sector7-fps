@@ -183,3 +183,12 @@ test('antagonist AI selects a feminine Russian voice without confusing female an
     global.SpeechSynthesisUtterance = originalUtterance;
   }
 });
+
+test('replacing active dialogue with empty radio cancels the old callback and hides the UI',()=>{
+ const root=createElement(),system=new S7DialogueSystem({rootElement:root,speakerElement:createElement(),textElement:createElement(),promptElement:createElement()});
+ let oldCalls=0,newCalls=0;
+ system.start([{text:'old'}],()=>oldCalls++);
+ assert.equal(system.startRadio([],()=>newCalls++),false);
+ assert.equal(root.hidden,true);assert.equal(system.isActive(),false);
+ assert.equal(oldCalls,0);assert.equal(newCalls,1);
+});

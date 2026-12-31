@@ -165,8 +165,8 @@
       return {
         name: 'Поверхность комплекса',
         bounds: { halfSize: 47, height: 12 },
-        exitZone: { x0: -1.2, x1: 1.2, z0: 41.1, z1: 42.1 },
-        exitYaw: 0,
+        exitZone: { x0: -1.2, x1: 1.2, z0: 41.15, z1: 42.05 },
+        exitYaw: Math.PI,
         requiredInteractionId: 'surface-uplink',
         evacuationSeconds: 120,
         evacuationMessage: 'МАЯК АКТИВЕН · ДОБЕРИСЬ ДО СЕРВИСНОГО ПОДЪЁМНИКА',

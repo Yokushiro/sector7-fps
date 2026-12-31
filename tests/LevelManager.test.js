@@ -290,3 +290,15 @@ test('dispose is safe when called repeatedly on an empty manager', () => {
   assert.equal(manager.dispose(), true);
   assert.equal(manager.dispose(), true);
 });
+
+test('failed replacement preserves the previous visible sector and collision lists',()=>{
+ const scene=new Group(),solids=[],boxes=[];
+ const manager=new LevelManager({THREE:fakeThree,scene,solids,boxes});
+ const solid={},collision={};
+ manager.register({id:'stable',build(c){c.solids.push(solid);c.boxes.push(collision)}});
+ manager.register({id:'broken-next',build(){throw Error('build failed')}});
+ const current=manager.load('stable',{box(){}});
+ assert.throws(()=>manager.load('broken-next',{box(){}}),/build failed/);
+ assert.equal(manager.getCurrent(),current);assert.equal(current.root.visible,true);
+ assert.deepEqual(solids,[solid]);assert.deepEqual(boxes,[collision]);assert.equal(scene.children.length,1);
+});

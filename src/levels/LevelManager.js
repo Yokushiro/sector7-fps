@@ -113,10 +113,11 @@
 
     load(id, context) {
       if (!this.definitions.has(id)) throw new Error('Unknown level: ' + id);
-      this.unload();
       let level = this.prepared.get(id);
       if (level) this.prepared.delete(id);
       else level = this.build(id, context);
+      // Do not discard the current sector if the replacement fails to build.
+      this.unload();
       return this.activate(level);
     }
 

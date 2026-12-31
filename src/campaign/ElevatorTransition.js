@@ -23,6 +23,7 @@
     showExitCabin(position,yaw=0){
       if(!position||this.isActive())return null;
       this.preview?.dispose();
+      this.disposed=false;
       const preview=new S7ElevatorTransition({
         THREE:this.THREE,scene:this.scene,camera:this.camera,
         onTravel:()=>{},onComplete:()=>{},onSound:()=>{}
@@ -53,6 +54,7 @@
       if(!this.adoptPreview())this.createCabin(position,cabinYaw);
       this.phase='closing'; this.phaseTime=0; this.travelTime=0;
       this.radioComplete=false; this.destinationReady=false; this.doorOpen=1; this.exitRequested=false;
+      this.vibrationTime=0;this.vibrationOffset=0;this.vibrationLateralOffset=0;
       // The player has already walked into the visible cabin. Never reposition them on boarding;
       // only align the view with the control panel while preserving pitch and position.
       if(this.player?.pos)this.player.yaw=cabinYaw;
@@ -204,6 +206,13 @@
         this.travelTime=0;this.lastDisplayKey='B1|ПОДЪЁМ';this.drawDisplay('B1','ПОДЪЁМ');
         this.onSound('motor-start');this.onTravel();
       }else if(phase==='waiting'){
+        // Remove the final lateral vibration and land exactly at floor height.
+        const c=Math.cos(this.group.rotation.y),s=Math.sin(this.group.rotation.y);
+        this.group.position.x-=c*this.vibrationLateralOffset;
+        this.group.position.z+=s*this.vibrationLateralOffset;
+        if(this.player?.pos){this.player.pos.x-=c*this.vibrationLateralOffset;this.player.pos.z+=s*this.vibrationLateralOffset;}
+        this.group.position.y=this.destinationY;
+        this.vibrationOffset=0;this.vibrationLateralOffset=0;
         this.onSound('motor-stop');
         this.drawDisplay(this.destinationLabel,'ОЖИДАНИЕ ВЫХОДА');
       }else if(phase==='opening'){

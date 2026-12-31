@@ -44,3 +44,12 @@ test('graphics settings clamp bloom strength and preserve valid custom toggles',
   assert.equal(settings.bloomStrength, 1.5);
   assert.equal(normalize({ preset: 'custom', bloomStrength: -2 }).bloomStrength, 0);
 });
+
+test('opening graphics settings invokes the pause callback only once per opening',()=>{
+ const settings=Object.create(context.window.S7GraphicsSettings.prototype);
+ let calls=0;
+ settings.panel={style:{display:'none'}};
+ settings.onOpen=()=>calls++;
+ settings.toggle(true);settings.toggle(true);settings.toggle(false);settings.toggle(true);
+ assert.equal(calls,2);
+});

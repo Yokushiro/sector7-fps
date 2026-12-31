@@ -68,7 +68,7 @@
     }
 
     begin(lines, onComplete, radio) {
-      this.stopVoice();
+      this.cancel();
       if (!Array.isArray(lines) || lines.length === 0) {
         if (typeof onComplete === 'function') onComplete();
         return false;
@@ -160,6 +160,12 @@
       this.remaining = Math.max(0, this.remaining - Math.max(0, Number(deltaTime) || 0));
       if (this.remaining <= 0) this.advance();
       return true;
+    }
+
+    cancel() {
+      this.onComplete = null;
+      if (this.active) this.finish();
+      else this.stopVoice();
     }
 
     finish() {

@@ -299,7 +299,7 @@
       return {
         name: 'Реакторное ядро',
         bounds: { halfSize: 42, height: H },
-        exitZone: { x0: -1.2, x1: 1.2, z0: -31.8, z1: -30.6 },
+        exitZone: { x0: -1.2, x1: 1.2, z0: -31.65, z1: -30.75 },
         exitYaw: 0,
         requiredInteractionId: 'reactor-shutdown',
         evacuationSeconds: 90,

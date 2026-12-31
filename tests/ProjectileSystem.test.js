@@ -44,3 +44,19 @@ test('swept player hit detection catches a fast projectile that passes through b
  assert.deepEqual(hits,[17]);
  assert.equal(items.length,0);
 });
+
+test('player is hit before a wall farther along the same movement segment',()=>{
+ const system=new System(),p=shot(-2,1,0,40),items=[p],hits=[];
+ system.update(items,.1,{x:0,y:1,z:0},[{x0:1,x1:1.2,y0:0,y1:2,z0:-1,z1:1}],{halfSize:40},d=>hits.push(d));
+ assert.deepEqual(hits,[8]);assert.equal(items.length,0);
+});
+test('expired bolts cannot hit beyond their remaining lifetime',()=>{
+ const system=new System(),items=[shot(-2,1,0,40,0,0,.01)];
+ system.update(items,.1,{x:0,y:1,z:0},[],{halfSize:40},()=>assert.fail('expired bolt hit'));
+ assert.equal(items.length,0);
+});
+test('hit callback may clear remaining projectiles without double disposal',()=>{
+ const system=new System(),a=shot(-1,1,0,20),b=shot(-1,1,0,20),items=[a,b];
+ assert.equal(system.update(items,.1,{x:0,y:1,z:0},[],{halfSize:40},()=>system.clear(items)),1);
+ assert.equal(a.disposed.geometry,1);assert.equal(b.disposed.geometry,1);
+});

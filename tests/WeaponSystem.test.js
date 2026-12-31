@@ -119,3 +119,13 @@ test('camera recoil recovery is time-based rather than frame-count based', () =>
   assert.ok(Math.abs(a.pitchKick - b.pitchKick) < 1e-10);
   assert.ok(a.pitchKick < 0.002);
 });
+
+test('raycast ignores invisible descendants and visible effects before a real target',()=>{
+ const {weapon}=createWeapon(),hits=[];
+ const hidden={visible:false},child={visible:true,parent:hidden,userData:{}};
+ const effect={visible:true,userData:{ignoreWeaponRaycast:true,e:{}}};
+ const enemy={visible:true,userData:{e:{id:'real'}}};
+ weapon.raycaster.intersectObjects=()=>[{object:child},{object:effect},{object:enemy}];
+ weapon.fire([],[],()=>{},e=>hits.push(e.id),()=>assert.fail('invisible world hit'),(a,b)=>(a+b)/2);
+ assert.deepEqual(hits,['real']);
+});

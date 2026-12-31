@@ -1,10 +1,11 @@
 (function(){
   class S7GraphicsSettings {
-    constructor(renderer, composer, bloom, onResize) {
+    constructor(renderer, composer, bloom, onResize, onOpen) {
       this.renderer = renderer;
       this.composer = composer;
       this.bloom = bloom;
       this.onResize = onResize;
+      this.onOpen = onOpen;
       this.presets = {
         low:    { pixelRatio: 1,    shadows: false, bloom: false, bloomStrength: 0.35 },
         medium: { pixelRatio: 1.5,  shadows: true,  bloom: true,  bloomStrength: 0.5 },
@@ -107,7 +108,7 @@
       this.panel.querySelector('#s7-close').addEventListener('click', () => this.toggle(false));
       this.sync();
       document.addEventListener('keydown', e => {
-        if (e.code === 'F2') { e.preventDefault(); this.toggle(); }
+        if (e.code === 'F2') { e.preventDefault(); if (!e.repeat) this.toggle(); }
         if (e.code === 'Escape' && this.panel.style.display === 'block') this.toggle(false);
       });
     }
@@ -132,13 +133,14 @@
       this.composer.setPixelRatio(ratio);
       this.renderer.shadowMap.enabled = !!this.settings.shadows;
       this.bloom.enabled = !!this.settings.bloom;
-      this.bloom.strength = this.settings.bloomStrength || 0.5;
+      this.bloom.strength = this.settings.bloomStrength ?? 0.5;
       this.onResize();
       this.save();
     }
 
     toggle(force) {
       const show = typeof force === 'boolean' ? force : this.panel.style.display !== 'block';
+      if (show && this.panel.style.display !== 'block') this.onOpen?.();
       this.panel.style.display = show ? 'block' : 'none';
     }
   }

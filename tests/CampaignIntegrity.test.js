@@ -99,8 +99,8 @@ test('elevator travel keeps player movement but pauses combat, enemy spawning an
   const loop = game.slice(start, stop);
   assert.match(loop, /const inElevator=elevatorTransition\.isActive\(\)/);
   assert.match(loop, /if\(!inElevator&&mouse&&!combatCleared\)weapon\.fire/);
-  assert.match(loop, /if\(!inElevator&&evacuationRemaining>0\)/);
-  assert.match(loop, /if\(!inElevator\)\{\s*spawnT-=dt/);
+  assert.match(loop, /if\(state==='play'&&!inElevator&&evacuationRemaining>0\)/);
+  assert.match(loop, /if\(state==='play'&&!inElevator\)\{\s*spawnT-=dt/);
   assert.match(loop, /droneAI\.update\(enemies,P,dt/);
   assert.match(loop, /projectileSystem\.update\(proj,dt/);
   assert.match(loop, /P\.pos\.x\+=/);

@@ -66,9 +66,18 @@
       this.sound(140,.14,'sine',.5);
 
       const spread=this.baseSpread+this.aimBloom;
+      this.camera.updateMatrixWorld?.(true);
       this.raycaster.setFromCamera({x:randomRange(-spread,spread),y:randomRange(-spread,spread)},this.camera);
       const targets=solids.concat(enemies.map(enemy=>enemy.g));
-      const intersections=this.raycaster.intersectObjects(targets,true);
+      // Three.js raycasts include invisible objects and their descendants.
+      // Ignore destroyed props, hidden groups and purely visual effects.
+      for (const target of targets) target.updateWorldMatrix?.(true,true);
+      const intersections=this.raycaster.intersectObjects(targets,true).filter(hit=>{
+        for(let object=hit.object;object;object=object.parent){
+          if(object.visible===false||object.userData?.ignoreWeaponRaycast)return false;
+        }
+        return true;
+      });
       if(intersections.length){
         const hit=intersections[0];
         const enemy=hit.object.userData.e;

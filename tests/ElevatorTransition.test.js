@@ -157,3 +157,16 @@ test('elevator validates dependencies and prevents overlapping starts',()=>{
     elevator.dispose();
   }finally{if(previousDocument===undefined)delete global.document;else global.document=previousDocument;}
 });
+
+test('a preview created after an earlier disposal can be disposed on manual mission reload',()=>{
+ const previous=global.document;global.document=fakeDocument();
+ try{
+  const scene=new Group(),elevator=new ElevatorTransition({THREE:fakeThree(),scene,camera:{}});
+  elevator.dispose();
+  const first=elevator.showExitCabin({x:0,y:1.7,z:5},Math.PI);
+  assert.equal(scene.children.length,1);
+  elevator.dispose();
+  assert.equal(scene.children.length,0);
+  assert.equal(first.parent,null);
+ }finally{if(previous===undefined)delete global.document;else global.document=previous;}
+});
